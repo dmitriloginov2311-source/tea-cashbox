@@ -1,5 +1,5 @@
 [app]
-title = Чайная касса
+title = Tea Cashbox
 package.name = teacashbox
 package.domain = org.teashop
 source.dir = .
@@ -12,6 +12,8 @@ android.permissions = WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
 android.api = 33
 android.minapi = 26
 android.ndk = 25b
+android.build_tools_version = 34.0.0
+android.accept_sdk_license = True
 android.archs = arm64-v8a
 android.allow_backup = True
 
