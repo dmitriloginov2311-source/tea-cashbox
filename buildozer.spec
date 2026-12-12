@@ -25,7 +25,7 @@
 android.minapi = 26
 android.ndk = 25b
 ​Архитектуры процессоров (современные смартфоны и планшеты)
-​android.archs = arm64-v8a,armeabi-v7a
+android.archs = arm64-v8a
 ​Разрешить резервное копирование данных приложения
 ​android.allow_backup = True
 ​[buildozer]
