@@ -21,12 +21,13 @@ jobs:
       - name: Установка системных зависимостей
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev automake gettext
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev automake gettext lbzip2 patch
 
-      - name: Установка Buildozer и Cython
+      - name: Установка свежего Buildozer и Cython
         run: |
           pip install --upgrade pip setuptools wheel
-          pip install buildozer cython==0.29.36
+          pip install cython==0.29.36
+          pip install https://github.com/kivy/buildozer/archive/master.zip
 
       - name: Сборка APK
         run: |
