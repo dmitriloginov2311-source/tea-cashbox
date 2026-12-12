@@ -2,28 +2,27 @@ import os
 import sqlite3
 from datetime import datetime, date, timedelta
 
-from kivy.config import Config
-# Настройка окна для удобного тестирования на десктопе (на Android игнорируется)
-Config.set('graphics', 'width', '1024')
-Config.set('graphics', 'height', '768')
+from kivy.utils import platform
+if platform not in ("android", "ios"):
+    from kivy.config import Config
+    Config.set('graphics', 'width', '1024')
+    Config.set('graphics', 'height', '768')
 
 from kivy.lang import Builder
 from kivy.metrics import dp
-from kivy.properties import StringProperty, NumericProperty, BooleanProperty
+from kivy.properties import StringProperty, NumericProperty
 from kivy.storage.jsonstore import JsonStore
-from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.widget import Widget
 from kivy.graphics import Color, RoundedRectangle, Line
 from kivy.core.text import Label as CoreLabel
 
 from kivymd.app import MDApp
 from kivymd.uix.boxlayout import MDBoxLayout
-from kivymd.uix.button import MDRaisedButton, MDFlatButton, MDIconButton
+from kivymd.uix.button import MDRaisedButton, MDFlatButton
 from kivymd.uix.card import MDCard
 from kivymd.uix.dialog import MDDialog
 from kivymd.uix.label import MDLabel
 from kivymd.uix.menu import MDDropdownMenu
-from kivymd.uix.bottomnavigation import MDBottomNavigationItem
 
 # ==============================================================================
 # KV-РАЗМЕТКА ИНТЕРФЕЙСА (АДАПТИВНАЯ ПОД ПЛАНШЕТЫ И СМАРТФОНЫ)
@@ -170,7 +169,7 @@ MDBoxLayout:
         md_bg_color: app.theme_cls.primary_color
 
         MDLabel:
-            text: "🍵 Чайная касса"
+            text: "Чайная касса"
             font_style: "H6"
             bold: True
             theme_text_color: "Custom"
@@ -225,7 +224,6 @@ MDBoxLayout:
                     size_hint_y: None
                     height: self.minimum_height
 
-                    # Адаптивная сетка: на широком экране 2 колонки, на узком 1
                     MDGridLayout:
                         cols: 2 if root.width > dp(750) else 1
                         spacing: dp(12)
@@ -247,7 +245,6 @@ MDBoxLayout:
                                 size_hint_y: None
                                 height: dp(28)
 
-                            # Выбор типа продажи
                             MDBoxLayout:
                                 size_hint_y: None
                                 height: dp(42)
@@ -265,7 +262,6 @@ MDBoxLayout:
                                     md_bg_color: app.theme_cls.primary_color if app.sale_type == "weight" else (0.7, 0.7, 0.7, 1)
                                     on_release: app.set_sale_type("weight")
 
-                            # Выбор сорта чая
                             MDRaisedButton:
                                 id: btn_select_tea
                                 text: "Выберите сорт чая..."
@@ -274,7 +270,6 @@ MDBoxLayout:
                                 md_bg_color: 0.2, 0.5, 0.4, 1
                                 on_release: app.open_tea_menu()
 
-                            # Ввод граммов
                             MDTextField:
                                 id: input_grams
                                 hint_text: "Вес (граммов)"
@@ -283,7 +278,6 @@ MDBoxLayout:
                                 mode: "rectangle"
                                 on_text: app.recalculate_live_preview()
 
-                            # Блок скидки (быстрые кнопки + ручной ввод)
                             MDLabel:
                                 text: "Скидка на чай (%):"
                                 font_style: "Caption"
@@ -333,7 +327,6 @@ MDBoxLayout:
                                 mode: "rectangle"
                                 on_text: app.recalculate_live_preview()
 
-                            # Живой расчет позиции
                             MDCard:
                                 md_bg_color: 0.92, 0.96, 0.93, 1
                                 padding: dp(10)
@@ -386,7 +379,6 @@ MDBoxLayout:
                                 size_hint_y: None
                                 height: dp(40)
 
-                            # Выбор способа оплаты
                             MDBoxLayout:
                                 size_hint_y: None
                                 height: dp(42)
@@ -417,7 +409,6 @@ MDBoxLayout:
                                     theme_text_color: "Error"
                                     on_release: app.clear_cart()
 
-                    # НИЖНИЙ БЛОК: ЧЕКИ ЗА СЕГОДНЯ
                     MDLabel:
                         text: "Чеки за сегодня"
                         font_style: "H6"
@@ -538,7 +529,6 @@ MDBoxLayout:
                     size_hint_y: None
                     height: self.minimum_height
 
-                    # 4 карточки баланса
                     MDGridLayout:
                         cols: 4 if root.width > dp(750) else 2
                         spacing: dp(10)
@@ -608,7 +598,6 @@ MDBoxLayout:
                                 theme_text_color: "Custom"
                                 text_color: 0.1, 0.6, 0.2, 1
 
-                    # Форма внесения / инкассации
                     MDCard:
                         orientation: "vertical"
                         padding: dp(14)
@@ -760,7 +749,6 @@ MDBoxLayout:
                                 font_style: "H6"
                                 bold: True
 
-                    # Разбивка по типам
                     MDCard:
                         orientation: "vertical"
                         padding: dp(14)
@@ -780,7 +768,6 @@ MDBoxLayout:
                             size_hint_y: None
                             height: self.texture_size[1]
 
-                    # Топ-5 сортов по прибыли
                     MDCard:
                         orientation: "vertical"
                         padding: dp(14)
@@ -800,7 +787,6 @@ MDBoxLayout:
                             size_hint_y: None
                             height: self.texture_size[1]
 
-                    # Остатки с пометкой мало
                     MDCard:
                         orientation: "vertical"
                         padding: dp(14)
@@ -839,7 +825,6 @@ MDBoxLayout:
                     size_hint_y: None
                     height: self.minimum_height
 
-                    # Главная карточка выручки за сегодня
                     MDCard:
                         orientation: "vertical"
                         padding: dp(16)
@@ -876,7 +861,6 @@ MDBoxLayout:
                             size_hint_y: None
                             height: dp(24)
 
-                    # График выручки за 7 дней (kivy.graphics)
                     MDCard:
                         orientation: "vertical"
                         padding: dp(14)
@@ -895,7 +879,6 @@ MDBoxLayout:
                         RevenueChartWidget:
                             id: boss_chart_widget
 
-                    # Две карточки: Что приносит деньги и Топ сортов
                     MDGridLayout:
                         cols: 2 if root.width > dp(750) else 1
                         spacing: dp(10)
@@ -940,7 +923,6 @@ MDBoxLayout:
                                 size_hint_y: None
                                 height: self.texture_size[1]
 
-                    # Остатки с цветными статусами
                     MDCard:
                         orientation: "vertical"
                         padding: dp(12)
@@ -961,7 +943,6 @@ MDBoxLayout:
                             size_hint_y: None
                             height: self.texture_size[1]
 
-                    # История закупочных цен
                     MDCard:
                         orientation: "vertical"
                         padding: dp(12)
@@ -982,7 +963,6 @@ MDBoxLayout:
                             size_hint_y: None
                             height: self.texture_size[1]
 
-                    # Сводка денег в кассе
                     MDCard:
                         orientation: "vertical"
                         padding: dp(12)
@@ -1037,7 +1017,7 @@ class RevenueChartWidget(Widget):
     """Виджет столбчатой диаграммы выручки за 7 дней на базе kivy.graphics."""
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.data = []  # Список кортежей: (дата_строка, сумма)
+        self.data = []
         self.bind(pos=self.redraw, size=self.redraw)
 
     def set_data(self, data):
@@ -1046,32 +1026,29 @@ class RevenueChartWidget(Widget):
 
     def redraw(self, *args):
         self.canvas.clear()
-        if not self.data:
+        if not self.data or self.width <= dp(30):
             return
 
         with self.canvas:
-            # Ось X
             Color(0.8, 0.8, 0.8, 1)
             Line(points=[self.x + dp(10), self.y + dp(25), self.right - dp(10), self.y + dp(25)], width=1)
 
             max_val = max([val for _, val in self.data] + [100.0])
             count = len(self.data)
             avail_w = self.width - dp(20)
-            avail_h = self.height - dp(55)
+            avail_h = max(self.height - dp(55), dp(10))
             slot_w = avail_w / count
             bar_w = min(dp(36), slot_w * 0.6)
 
             for i, (day_label, val) in enumerate(self.data):
                 bar_h = (val / max_val) * avail_h if max_val > 0 else 0
-                bar_h = max(bar_h, dp(4))  # Минимальная высота столбика для наглядности
+                bar_h = max(bar_h, dp(4))
                 bx = self.x + dp(10) + i * slot_w + (slot_w - bar_w) / 2
                 by = self.y + dp(26)
 
-                # Столбик
                 Color(0.18, 0.55, 0.34, 1)
                 RoundedRectangle(pos=(bx, by), size=(bar_w, bar_h), radius=[4, 4, 0, 0])
 
-                # Подпись суммы над столбиком
                 val_str = f"{int(val)}"
                 lbl_val = CoreLabel(text=val_str, font_size=dp(11), color=(0.2, 0.2, 0.2, 1))
                 lbl_val.refresh()
@@ -1083,7 +1060,6 @@ class RevenueChartWidget(Widget):
                     size=tex_v.size
                 )
 
-                # Подпись даты под осью X
                 lbl_day = CoreLabel(text=day_label, font_size=dp(11), color=(0.4, 0.4, 0.4, 1))
                 lbl_day.refresh()
                 tex_d = lbl_day.texture
@@ -1111,7 +1087,6 @@ class DatabaseManager:
     def init_db(self):
         with self.get_conn() as conn:
             cur = conn.cursor()
-            # Таблица сортов чая
             cur.execute('''
                 CREATE TABLE IF NOT EXISTS teas (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1122,7 +1097,6 @@ class DatabaseManager:
                     created_at TEXT
                 )
             ''')
-            # Таблица истории закупочных цен
             cur.execute('''
                 CREATE TABLE IF NOT EXISTS price_history (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1132,7 +1106,6 @@ class DatabaseManager:
                     changed_at TEXT
                 )
             ''')
-            # Таблица чеков
             cur.execute('''
                 CREATE TABLE IF NOT EXISTS checks (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1144,7 +1117,6 @@ class DatabaseManager:
                     profit REAL
                 )
             ''')
-            # Таблица позиций чека
             cur.execute('''
                 CREATE TABLE IF NOT EXISTS check_items (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1161,7 +1133,6 @@ class DatabaseManager:
                     cost REAL
                 )
             ''')
-            # Таблица кассовых операций
             cur.execute('''
                 CREATE TABLE IF NOT EXISTS cash_operations (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1173,7 +1144,6 @@ class DatabaseManager:
                 )
             ''')
 
-            # Проверка наличия данных; если база пустая — заполняем демо-сортами
             cur.execute("SELECT COUNT(*) as cnt FROM teas")
             if cur.fetchone()["cnt"] == 0:
                 now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -1194,9 +1164,9 @@ class DatabaseManager:
 # ==============================================================================
 class TeaCashboxApp(MDApp):
     current_role = StringProperty("cashier")
-    sale_type = StringProperty("brew")     # 'brew' или 'weight'
-    pay_method = StringProperty("cash")    # 'cash' или 'card'
-    cash_op_type = StringProperty("deposit")  # 'deposit' или 'collection'
+    sale_type = StringProperty("brew")
+    pay_method = StringProperty("cash")
+    cash_op_type = StringProperty("deposit")
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -1205,9 +1175,8 @@ class TeaCashboxApp(MDApp):
         self.dialog = None
         self.tea_menu = None
 
-        # Состояние кассы
-        self.selected_tea = None  # dict из БД
-        self.cart = []            # Список словарей позиций текущего чека
+        self.selected_tea = None
+        self.cart = []
         self.editing_tea_id = None
 
     def build(self):
@@ -1215,13 +1184,11 @@ class TeaCashboxApp(MDApp):
         self.theme_cls.primary_palette = "Teal"
         self.theme_cls.theme_style = "Light"
 
-        # Инициализация путей (работает корректно и на Android, и на ПК)
         data_dir = os.path.join(self.user_data_dir, "data")
         os.makedirs(data_dir, exist_ok=True)
         self.db = DatabaseManager(os.path.join(data_dir, "tea.db"))
         self.store = JsonStore(os.path.join(data_dir, "settings.json"))
 
-        # Загрузка сохранённой роли
         if self.store.exists("role"):
             self.current_role = self.store.get("role")["value"]
 
@@ -1241,23 +1208,24 @@ class TeaCashboxApp(MDApp):
 
     def apply_role_tabs(self):
         nav = self.root.ids.bottom_nav
-        # Очищаем панель вкладок и добавляем только разрешенные для текущей роли
-        nav.ids.tab_bar.clear_widgets()
+        cashier_names = {"pos", "teas"}
+        boss_names = {"money", "reports", "boss"}
+        allowed = cashier_names if self.current_role == "cashier" else boss_names
 
-        cashier_tabs = [self.root.ids.tab_pos, self.root.ids.tab_teas]
-        boss_tabs = [self.root.ids.tab_money, self.root.ids.tab_reports, self.root.ids.tab_boss]
+        # Безопасное скрытие/показ кнопок нижней панели без удаления виджетов из KV
+        for header in nav.ids.tab_bar.children:
+            tab_name = getattr(header.tab, "name", "")
+            is_allowed = tab_name in allowed
+            header.disabled = not is_allowed
+            header.opacity = 1 if is_allowed else 0
+            header.size_hint_x = 1 if is_allowed else 0.0001
+            header.width = dp(80) if is_allowed else 0
 
-        active_tabs = cashier_tabs if self.current_role == "cashier" else boss_tabs
-
-        for tab in active_tabs:
-            nav.add_widget(tab)
-
-        # Переключаемся на первую доступную вкладку
-        first_tab = active_tabs[0]
-        nav.switch_tab(first_tab.name)
-        if first_tab.name == "pos":
+        if self.current_role == "cashier":
+            nav.switch_tab("pos")
             self.refresh_pos_screen()
-        elif first_tab.name == "money":
+        else:
+            nav.switch_tab("money")
             self.refresh_money_screen()
 
     # --------------------------------------------------------------------------
@@ -1282,7 +1250,6 @@ class TeaCashboxApp(MDApp):
     # БИЗНЕС-ЛОГИКА: РАСЧЕТ ПОЗИЦИИ И ЧЕКА
     # --------------------------------------------------------------------------
     def calculate_position(self, tea_row, sale_type, grams, discount_pct):
-        """Точный расчёт по бизнес-правилам."""
         price = float(tea_row["price"])
         cost_per_g = float(tea_row["cost"])
 
@@ -1380,12 +1347,12 @@ class TeaCashboxApp(MDApp):
         calc = self.calculate_position(self.selected_tea, self.sale_type, grams, disc)
         if self.sale_type == "brew":
             lbl.text = (
-                f"Чай: {calc['tea_sum']:.0f} ₽ − скидка {disc:.0f}% = "
-                f"{calc['tea_sum'] - calc['discount_amount']:.0f} ₽ + место 150 ₽ → Итого: {calc['total']:.2f} ₽"
+                f"Чай: {calc['tea_sum']:.0f} ₽ - скидка {disc:.0f}% = "
+                f"{calc['tea_sum'] - calc['discount_amount']:.0f} ₽ + место 150 ₽ -> Итого: {calc['total']:.2f} ₽"
             )
         else:
             lbl.text = (
-                f"Чай: {calc['tea_sum']:.0f} ₽ − скидка {disc:.0f}% = Итого: {calc['total']:.2f} ₽"
+                f"Чай: {calc['tea_sum']:.0f} ₽ - скидка {disc:.0f}% = Итого: {calc['total']:.2f} ₽"
             )
 
     def add_to_cart(self):
@@ -1407,7 +1374,6 @@ class TeaCashboxApp(MDApp):
             self.show_error("Скидка должна быть в диапазоне от 0 до 100%.")
             return
 
-        # Проверка остатка с учётом уже добавленных позиций этого же чая в текущем чеке
         already_in_cart = sum(item["grams"] for item in self.cart if item["tea_id"] == self.selected_tea["id"])
         if already_in_cart + grams > self.selected_tea["stock"]:
             self.show_error(
@@ -1443,7 +1409,7 @@ class TeaCashboxApp(MDApp):
             card = CheckItemCard(
                 item_index=idx,
                 title_text=f"{item['tea_name']} [{type_label}]",
-                subtitle_text=f"{item['grams']:.1f} г × {item['price_per_gram']:.0f} ₽{disc_str}{fee_str}",
+                subtitle_text=f"{item['grams']:.1f} г x {item['price_per_gram']:.0f} ₽{disc_str}{fee_str}",
                 total_text=f"{item['total']:.2f} ₽"
             )
             box.add_widget(card)
@@ -1462,7 +1428,6 @@ class TeaCashboxApp(MDApp):
         with self.db.get_conn() as conn:
             cur = conn.cursor()
 
-            # 1. Финальная проверка остатков в БД перед закрытием чека
             needed_by_tea = {}
             for item in self.cart:
                 tid = item["tea_id"]
@@ -1479,19 +1444,16 @@ class TeaCashboxApp(MDApp):
                     )
                     return
 
-            # 2. Подсчёт итогов чека
             check_total = round(sum(i["total"] for i in self.cart), 2)
             check_cost = round(sum(i["cost"] for i in self.cart), 2)
             check_profit = round(check_total - check_cost, 2)
 
-            # 3. Запись чека
             cur.execute(
                 "INSERT INTO checks (created_at, day, pay_method, total, cost, profit) VALUES (?, ?, ?, ?, ?, ?)",
                 (now_str, day_str, self.pay_method, check_total, check_cost, check_profit)
             )
             check_id = cur.lastrowid
 
-            # 4. Запись позиций и списание остатков
             for item in self.cart:
                 cur.execute('''
                     INSERT INTO check_items (
@@ -1505,7 +1467,6 @@ class TeaCashboxApp(MDApp):
                 ))
                 cur.execute("UPDATE teas SET stock = stock - ? WHERE id = ?", (item["grams"], item["tea_id"]))
 
-            # 5. Запись денежной операции
             op_type = "sale_cash" if self.pay_method == "cash" else "sale_card"
             cur.execute(
                 "INSERT INTO cash_operations (created_at, day, type, amount, comment) VALUES (?, ?, ?, ?, ?)",
@@ -1513,7 +1474,6 @@ class TeaCashboxApp(MDApp):
             )
             conn.commit()
 
-        # Обновляем выбранный сорт, если он был в чеке (чтобы обновился остаток на кнопке)
         if self.selected_tea:
             with self.db.get_conn() as conn:
                 updated = conn.execute("SELECT * FROM teas WHERE id = ?", (self.selected_tea["id"],)).fetchone()
@@ -1610,13 +1570,11 @@ class TeaCashboxApp(MDApp):
         with self.db.get_conn() as conn:
             cur = conn.cursor()
             if self.editing_tea_id is None:
-                # Создание нового сорта
                 cur.execute(
                     "INSERT INTO teas (name, cost, price, stock, created_at) VALUES (?, ?, ?, ?, ?)",
                     (name, cost, price, stock, now_str)
                 )
             else:
-                # Обновление существующего сорта + запись истории закупочной цены при изменении
                 old_row = cur.execute("SELECT cost FROM teas WHERE id = ?", (self.editing_tea_id,)).fetchone()
                 if old_row and abs(old_row["cost"] - cost) > 1e-6:
                     cur.execute(
@@ -1691,7 +1649,6 @@ class TeaCashboxApp(MDApp):
         self.cash_op_type = op_type
 
     def get_cash_balances(self, conn):
-        """Расчёт балансов по формулам: sale_cash -> cash+, sale_card -> card+, deposit -> cash+, collection -> cash-."""
         rows = conn.execute("SELECT type, SUM(amount) as s FROM cash_operations GROUP BY type").fetchall()
         sums = {r["type"]: (r["s"] or 0.0) for r in rows}
 
@@ -1752,7 +1709,6 @@ class TeaCashboxApp(MDApp):
         now = datetime.now()
 
         with self.db.get_conn() as conn:
-            # Проверка достаточности наличных при инкассации
             if self.cash_op_type == "collection":
                 cash, _, _ = self.get_cash_balances(conn)
                 if amount > cash:
@@ -1774,7 +1730,6 @@ class TeaCashboxApp(MDApp):
     # --------------------------------------------------------------------------
     def refresh_reports_screen(self):
         with self.db.get_conn() as conn:
-            # 1. Общие показатели
             tot = conn.execute(
                 "SELECT COUNT(*) as cnt, SUM(total) as rev, SUM(cost) as cst, SUM(profit) as prf FROM checks"
             ).fetchone()
@@ -1788,7 +1743,6 @@ class TeaCashboxApp(MDApp):
             self.root.ids.lbl_rep_profit.text = f"{prf:.2f} ₽"
             self.root.ids.lbl_rep_checks.text = str(cnt)
 
-            # 2. Разбивка по типам
             types_rows = conn.execute('''
                 SELECT type, SUM(total) as rev, SUM(total - cost) as prf
                 FROM check_items GROUP BY type
@@ -1799,7 +1753,6 @@ class TeaCashboxApp(MDApp):
                 t_lines.append(f"• {name}: выручка {r['rev']:.2f} ₽ | прибыль {r['prf']:.2f} ₽")
             self.root.ids.lbl_rep_types.text = "\n".join(t_lines) if t_lines else "Нет данных о продажах."
 
-            # 3. Топ-5 сортов по прибыли
             top_rows = conn.execute('''
                 SELECT t.name, SUM(ci.total - ci.cost) as prf, SUM(ci.grams) as g
                 FROM check_items ci
@@ -1812,7 +1765,6 @@ class TeaCashboxApp(MDApp):
                 top_lines.append(f"{idx}. {r['name']} — прибыль {r['prf']:.2f} ₽ (продано {r['g']:.0f} г)")
             self.root.ids.lbl_rep_top5.text = "\n".join(top_lines) if top_lines else "Нет данных."
 
-            # 4. Остатки с пометкой «мало» (< 50 г)
             teas = conn.execute("SELECT name, stock FROM teas ORDER BY stock ASC").fetchall()
             s_lines = []
             for t in teas:
@@ -1830,7 +1782,6 @@ class TeaCashboxApp(MDApp):
         today_str = today.strftime("%Y-%m-%d")
 
         with self.db.get_conn() as conn:
-            # 1. Метрики за сегодня
             t_row = conn.execute(
                 "SELECT COUNT(*) as cnt, SUM(total) as rev, SUM(profit) as prf FROM checks WHERE day = ?",
                 (today_str,)
@@ -1846,7 +1797,6 @@ class TeaCashboxApp(MDApp):
                 f"Прибыль: {t_prf:.0f} ₽  |  Чеков: {t_cnt}  |  Ср. чек: {avg_chk:.0f} ₽  |  Маржа: {margin:.1f}%"
             )
 
-            # 2. График выручки за 7 дней
             chart_data = []
             for i in range(6, -1, -1):
                 d = today - timedelta(days=i)
@@ -1856,7 +1806,6 @@ class TeaCashboxApp(MDApp):
                 chart_data.append((lbl_str, r["s"] or 0.0))
             self.root.ids.boss_chart_widget.set_data(chart_data)
 
-            # 3. Что приносит деньги (по типам)
             types_rows = conn.execute('''
                 SELECT type, SUM(total) as rev, SUM(total - cost) as prf
                 FROM check_items GROUP BY type
@@ -1867,7 +1816,6 @@ class TeaCashboxApp(MDApp):
                 t_lines.append(f"• {name}: {r['rev']:.0f} ₽ (прибыль {r['prf']:.0f} ₽)")
             self.root.ids.lbl_boss_types.text = "\n".join(t_lines) if t_lines else "Нет продаж"
 
-            # 4. Топ сортов по прибыли
             top_rows = conn.execute('''
                 SELECT t.name, SUM(ci.total - ci.cost) as prf
                 FROM check_items ci JOIN teas t ON ci.tea_id = t.id
@@ -1876,7 +1824,6 @@ class TeaCashboxApp(MDApp):
             top_lines = [f"{i}. {r['name']}: +{r['prf']:.0f} ₽" for i, r in enumerate(top_rows, 1)]
             self.root.ids.lbl_boss_top_teas.text = "\n".join(top_lines) if top_lines else "Нет продаж"
 
-            # 5. Статусы остатков: нет (0), мало (<50), средне (<150), ок
             teas = conn.execute("SELECT name, stock FROM teas ORDER BY stock ASC").fetchall()
             st_lines = []
             for t in teas:
@@ -1892,7 +1839,6 @@ class TeaCashboxApp(MDApp):
                 st_lines.append(f"• {t['name']} — {badge}")
             self.root.ids.lbl_boss_stock_statuses.text = "\n".join(st_lines) if st_lines else "Склад пуст"
 
-            # 6. История закупочных цен
             hist_rows = conn.execute('''
                 SELECT ph.*, t.name as tea_name
                 FROM price_history ph
@@ -1908,12 +1854,11 @@ class TeaCashboxApp(MDApp):
                     diff_str = f"[color=#2E7D32]{diff:.2f} ₽[/color]"
                 dt_short = h["changed_at"][:10]
                 t_name = h["tea_name"] or "Удалённый сорт"
-                h_lines.append(f"• {dt_short} | {t_name}: {h['old_cost']:.2f} → {h['new_cost']:.2f} ₽ ({diff_str})")
+                h_lines.append(f"• {dt_short} | {t_name}: {h['old_cost']:.2f} -> {h['new_cost']:.2f} ₽ ({diff_str})")
             self.root.ids.lbl_boss_price_history.text = (
                 "\n".join(h_lines) if h_lines else "Закупочные цены ещё не менялись."
             )
 
-            # 7. Деньги в кассе + инкассации за сегодня
             cash, card, total = self.get_cash_balances(conn)
             col_row = conn.execute(
                 "SELECT SUM(amount) as s FROM cash_operations WHERE day = ? AND type = 'collection'",
